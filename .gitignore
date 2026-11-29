@@ -4,6 +4,7 @@ __pycache__/
 *.pyc
 staticfiles/
 backups/
+*.tar.gz
 *.sql
 *.sql.gz
 *.csv

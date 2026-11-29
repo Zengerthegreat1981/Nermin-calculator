@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>البنود</h1>
+<form method="post" class="card">{% include "money/_fields.html" %}<button class="btn primary">إضافة بند</button></form>
+{% regroup categories|dictsort:"kind" by get_kind_display as groups %}
+{% for g in groups %}<section class="card"><h2>{{ g.grouper }}</h2><ul class="list">
+  {% for c in g.list %}<li><span class="what{% if c.hidden %} off{% endif %}">{{ c }}</span>
+    <form method="post">{% csrf_token %}<button class="btn small" name="toggle" value="{{ c.pk }}">{% if c.hidden %}إظهار{% else %}إخفاء{% endif %}</button></form></li>{% endfor %}
+</ul></section>{% endfor %}
+{% endblock %}

@@ -1,0 +1,5 @@
+{% load money_tags %}
+<span class="icon">{% if e.category %}{{ e.category.emoji|default:"•" }}{% elif e.kind == 'opening' %}🏁{% else %}⚖️{% endif %}</span>
+<span class="what"><b>{{ e.note }}</b>
+  <small>{% if e.category %}{{ e.category.name }}{% else %}{{ e.get_kind_display }}{% endif %} · {{ e.date|date:"j F" }}</small></span>
+<span class="num {% if e.amount < 0 %}out{% else %}in{% endif %}">{% if e.amount < 0 %}−{% else %}+{% endif %}{{ e.amount|absolute|money }}</span>

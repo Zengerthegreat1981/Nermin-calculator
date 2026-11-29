@@ -1,0 +1,12 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+staticfiles/
+backups/
+*.sql
+*.sql.gz
+*.csv
+.DS_Store
+._*
+.claude/

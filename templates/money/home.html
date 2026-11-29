@@ -1,0 +1,36 @@
+{% extends "base.html" %}{% load money_tags %}
+{% block content %}
+<section class="balance">
+  <small>رصيد البنك</small>
+  <div class="big">{{ balance|money }} <span>ج.م</span></div>
+  <a class="verify" href="{% url 'check' %}">
+    {% if check %}آخر مطابقة {{ check.created_at|date:"j F" }} {% if check.open %}⚠️ فيه فرق لسه{% else %}✅{% endif %}{% else %}لسه ما اتطابقش مع البنك{% endif %}
+    · <u>طابقي دلوقتي</u>
+  </a>
+</section>
+<div class="actions">
+  <a class="btn big-in" href="{% url 'add' 'in' %}"><span>＋</span>دخل</a>
+  <a class="btn big-out" href="{% url 'add' 'out' %}"><span>−</span>مصروف</a>
+</div>
+<div class="tiles">
+  <div class="tile"><small>دخل الشهر</small><b class="in">{{ month_in|money }}</b></div>
+  <div class="tile"><small>مصروف الشهر</small><b class="out">{{ month_out|money }}</b></div>
+</div>
+{% if waiting_count %}
+<section class="card">
+  <h2>لسه ما اتدفعش ({{ waiting_count }})</h2>
+  <ul class="list">{% for r in waiting %}
+    <li><span class="icon">{{ r.task.category.emoji }}</span>
+      <span class="what"><b>{{ r.task.name }}</b><small class="{% if r.state == 'late' %}out{% endif %}">{% if r.state == 'late' %}متأخر من {% else %}ميعاده {% endif %}{{ r.due|date:"j F" }}</small></span>
+      <a class="btn small" href="{% url 'pay' r.task.pk r.period|date:'Y-m' %}">{% if r.task.amount %}{{ r.task.amount|money }}{% else %}دفع{% endif %}</a></li>
+  {% endfor %}</ul>
+  <p class="free">المتاح بعد الالتزامات المعروفة ({{ waiting_total|money }}): <b class="{% if free < 0 %}out{% endif %}">{{ free|money }} ج.م</b></p>
+  <a href="{% url 'tasks' %}">كل التاسكس ‹</a>
+</section>
+{% endif %}
+<section class="card">
+  <h2>آخر حاجات اتسجلت</h2>
+  <ul class="list">{% for e in recent %}<li>{% include "money/_entry.html" %}</li>{% endfor %}</ul>
+  <a href="{% url 'history' %}">كل الحركات ‹</a>
+</section>
+{% endblock %}

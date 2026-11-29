@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% load money_tags %}
+{% block content %}
+<h1>الحركات</h1>
+<form class="search" method="get"><input type="search" name="q" value="{{ q }}" placeholder="دوّري بالكلام أو بالمبلغ" aria-label="بحث"><button class="btn small">بحث</button></form>
+{% if q %}<p class="hint">نتايج البحث في كل الشهور · <a href="{% url 'history' %}">امسحي البحث</a></p>{% else %}{% include "money/_month.html" %}{% endif %}
+<div class="filter">
+  <a href="?m={{ month|date:'Y-m' }}&q={{ q|urlencode }}" {% if not kind %}aria-current="true"{% endif %}>الكل</a>
+  <a href="?m={{ month|date:'Y-m' }}&q={{ q|urlencode }}&kind=in" {% if kind == 'in' %}aria-current="true"{% endif %}>دخل</a>
+  <a href="?m={{ month|date:'Y-m' }}&q={{ q|urlencode }}&kind=out" {% if kind == 'out' %}aria-current="true"{% endif %}>مصروف</a>
+</div>
+{% for e in rows %}
+<details class="row{% if e.voided_at %} voided{% endif %}">
+  <summary>{% include "money/_entry.html" %}</summary>
+  <div class="more">
+    {% if e.voided_at %}<p>ملغية {{ e.voided_at|date:"j F Y، H:i" }} · {{ e.voided_by.username }}{% if e.void_reason %} · {{ e.void_reason }}{% endif %}</p>
+    {% else %}<p>الرصيد بعدها: <b>{{ e.after|money }}</b></p>{% endif %}
+    <p><small>اتسجلت {{ e.created_at|date:"j F Y، H:i" }} · {{ e.created_by.username }}{% if e.replaces_id %} · تصحيح لحركة قديمة{% endif %}</small></p>
+    {% if not e.voided_at %}{% if e.kind == 'in' or e.kind == 'out' %}<a class="btn small" href="{% url 'edit' e.pk %}">تصحيح</a>{% endif %}
+    {% if e.kind == 'opening' %}<a class="btn small" href="{% url 'fix_opening' %}">تصحيح</a>{% else %}<a class="btn small danger" href="{% url 'cancel' e.pk %}">إلغاء</a>{% endif %}{% endif %}
+  </div>
+</details>
+{% empty %}<p class="empty">مفيش حركات هنا</p>{% endfor %}
+{% endblock %}

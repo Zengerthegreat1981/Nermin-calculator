@@ -1,0 +1,12 @@
+{% csrf_token %}
+{{ form.non_field_errors }}
+{% for field in form.hidden_fields %}{{ field }}{% endfor %}
+{% for field in form.visible_fields %}
+<div class="field">
+  <label{% if field.id_for_label %} for="{{ field.id_for_label }}"{% endif %}>{{ field.label }}</label>
+  {% if field.name == 'category' and field.field.widget.input_type == 'radio' %}
+  <div class="chips">{% for radio in field %}<label class="chip">{{ radio.tag }}<span>{{ radio.choice_label }}</span></label>{% endfor %}</div>
+  {% else %}{{ field }}{% endif %}
+  {{ field.errors }}
+</div>
+{% endfor %}

@@ -1,0 +1,32 @@
+{% load static money_tags %}<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0f6b5c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="حساباتي">
+<title>{% block title %}حسابات نرمين{% endblock %}</title>
+<link rel="manifest" href="{% static 'manifest.webmanifest' %}">
+<link rel="icon" href="{% static 'icon-192.png' %}">
+<link rel="apple-touch-icon" href="{% static 'icon-192.png' %}">
+<link rel="stylesheet" href="{% static 'app.css' %}?v=2">
+<script src="{% static 'app.js' %}?v=1" defer></script>
+</head>
+<body{% if user.is_authenticated %} class="has-nav"{% endif %}>
+<main>
+{% for message in messages %}<p class="toast" role="status">{{ message }}</p>{% endfor %}
+{% block content %}{% endblock %}
+</main>
+{% if user.is_authenticated %}
+<nav class="tabs" aria-label="القائمة">
+  <a href="{% url 'home' %}" {% if tab == 'home' %}aria-current="page"{% endif %}><span>🏠</span>الرئيسية</a>
+  <a href="{% url 'history' %}" {% if tab == 'history' %}aria-current="page"{% endif %}><span>📒</span>الحركات</a>
+  <a href="{% url 'tasks' %}" {% if tab == 'tasks' %}aria-current="page"{% endif %}><span>✅</span>تاسكس</a>
+  <a href="{% url 'dashboard' %}" {% if tab == 'dashboard' %}aria-current="page"{% endif %}><span>📊</span>داشبورد</a>
+  <a href="{% url 'more' %}" {% if tab == 'more' %}aria-current="page"{% endif %}><span>⚙️</span>المزيد</a>
+</nav>
+{% endif %}
+</body>
+</html>

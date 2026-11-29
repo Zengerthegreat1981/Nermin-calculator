@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% load money_tags %}
+{% block content %}
+<h1 class="{% if kind == 'in' %}in{% else %}out{% endif %}">{% if paying %}دفع {{ paying.task.name }} ({{ paying.month }}){% elif old %}تصحيح {{ old.get_kind_display }}{% elif kind == 'in' %}＋ دخل جديد{% else %}− مصروف جديد{% endif %}</h1>
+{% if old %}<p class="hint">القديمة هتفضل متسجلة كملغية، والجديدة هتتحسب مكانها.</p>{% endif %}
+<form method="post" class="card">
+  {% include "money/_fields.html" %}
+  <button class="btn primary {% if kind == 'in' %}big-in{% else %}big-out{% endif %}">حفظ</button>
+</form>
+<a class="back" href="{% url 'home' %}">إلغاء</a>
+{% endblock %}

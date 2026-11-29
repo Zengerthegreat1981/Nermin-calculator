@@ -1,0 +1,18 @@
+# Local MySQL for development and tests. Port 3307 so it never collides with get HLP's database.
+name: nermin-dev
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: nermin
+      MYSQL_USER: nermin
+      MYSQL_PASSWORD: nermin-dev-only
+      MYSQL_ROOT_PASSWORD: nermin-dev-root
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_0900_ai_ci"]
+    ports:
+      - "127.0.0.1:3307:3306"
+    volumes:
+      - nermin-dev-mysql:/var/lib/mysql
+      - ./deploy/dev-init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+volumes:
+  nermin-dev-mysql:

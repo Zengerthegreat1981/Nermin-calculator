@@ -1,0 +1,5 @@
+<div class="month">
+  {% if prev %}<a class="step" href="?m={{ prev|date:'Y-m' }}{% if kind %}&kind={{ kind }}{% endif %}" aria-label="الشهر اللي قبله">›</a>{% else %}<span class="step off">›</span>{% endif %}
+  <strong>{{ month_name }}</strong>
+  {% if next %}<a class="step" href="?m={{ next|date:'Y-m' }}{% if kind %}&kind={{ kind }}{% endif %}" aria-label="الشهر اللي بعده">‹</a>{% else %}<span class="step off">‹</span>{% endif %}
+</div>

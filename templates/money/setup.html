@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{% if fixing %}تصحيح رصيد البداية{% else %}نبدأ من رقم البنك{% endif %}</h1>
+<p class="hint">{% if fixing %}الرقم القديم هيفضل متسجل في الحركات كملغي.{% else %}افتحي حساب البنك واكتبي الرقم الموجود دلوقتي بالظبط. كل دخل ومصروف بعد كده هيتحسب عليه.{% endif %}</p>
+<form method="post" class="card">{% include "money/_fields.html" %}<button class="btn primary">حفظ</button></form>
+{% endblock %}

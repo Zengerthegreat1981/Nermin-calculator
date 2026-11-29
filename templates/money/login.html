@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="login">
+  <div class="logo">💰</div>
+  <h1>حسابات نرمين</h1>
+  {% if locked %}<p class="alert">محاولات كتير غلط. استني ربع ساعة وجربي تاني.</p><a class="btn" href="{% url 'login' %}">رجوع</a>
+  {% else %}
+  <form method="post" class="card">
+    {% csrf_token %}
+    {% if form.errors %}<p class="alert">الاسم أو الباسورد غلط</p>{% endif %}
+    <div class="field"><label for="id_username">الاسم</label><input id="id_username" name="username" autocapitalize="none" autocomplete="username" required dir="ltr"></div>
+    <div class="field"><label for="id_password">الباسورد</label><input id="id_password" type="password" name="password" autocomplete="current-password" required dir="ltr"></div>
+    <input type="hidden" name="next" value="{{ next }}">
+    <button class="btn primary">دخول</button>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}

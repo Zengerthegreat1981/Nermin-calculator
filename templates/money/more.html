@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% load money_tags %}
+{% block content %}
+<h1>المزيد</h1>
+<div class="menu card">
+  <a href="{% url 'check' %}">⚖️ مطابقة البنك</a>
+  <a href="{% url 'categories' %}">🏷️ البنود</a>
+  <a href="{% url 'export' %}">⬇️ تنزيل كل الحركات (Excel)</a>
+  {% if opening %}<a href="{% url 'fix_opening' %}">🏁 رصيد البداية: {{ opening.amount|money }}</a>{% endif %}
+</div>
+<section class="card"><h2>📱 على شاشة الموبايل</h2><p>آيفون: زرار المشاركة ← «إضافة إلى الشاشة الرئيسية».<br>أندرويد: القائمة ⋮ ← «إضافة إلى الشاشة الرئيسية».</p></section>
+<form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="btn">خروج ({{ user.username }})</button></form>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% load money_tags %}
+{% block content %}
+<h1>تاسكس الشهر</h1>
+{% if waiting_count %}<p class="hint">لسه {{ waiting_count }} ({{ waiting_total|money }} ج.م{% if unknown %} + {{ unknown }} مبلغها متغير{% endif %})</p>{% elif rows %}<p class="hint">🎉 كله اتدفع</p>{% endif %}
+<a class="btn primary" href="{% url 'task_new' %}">＋ تاسك جديدة</a>
+{% for r in rows %}
+<article class="card task {{ r.state }}">
+  <div class="head"><span class="icon">{% if r.state == 'paid' %}✅{% elif r.state == 'skipped' %}⏭️{% else %}{{ r.task.category.emoji }}{% endif %}</span>
+    <span class="what"><b>{{ r.task.name }}</b><small>{{ r.month }} · يوم {{ r.due.day }}{% if r.task.installments %} · اتدفع {{ r.paid_count }} من {{ r.task.installments }}{% endif %}</small></span>
+    <span class="num">{% if r.entry %}{{ r.entry.amount|absolute|money }}{% elif r.task.amount %}{{ r.task.amount|money }}{% else %}متغير{% endif %}</span></div>
+  <div class="buttons">
+    <span class="badge">{% if r.state == 'paid' %}اتدفع {{ r.entry.date|date:"j F" }}{% elif r.state == 'skipped' %}اتأجل / مش الشهر ده{% elif r.state == 'late' %}متأخر{% else %}مستني{% endif %}</span>
+    {% if r.state != 'paid' %}
+    <a class="btn small primary" href="{% url 'pay' r.task.pk r.period|date:'Y-m' %}">دفعت</a>
+    <form method="post" action="{% url 'skip' r.task.pk r.period|date:'Y-m' %}">{% csrf_token %}<button class="btn small">{% if r.state == 'skipped' %}رجّعيها{% else %}تخطي{% endif %}</button></form>
+    {% endif %}
+    <a class="btn small" href="{% url 'task_edit' r.task.pk %}">تعديل</a>
+  </div>
+</article>
+{% empty %}<p class="empty">ضيفي الإيجار، الجمعية، القرض، التأمين، الكريدت كارد…</p>{% endfor %}
+{% if idle %}<section class="card"><h2>خلصت أو لسه ما بدأتش</h2><ul class="list">{% for t in idle %}<li><span class="icon">{{ t.category.emoji }}</span><span class="what"><b>{{ t.name }}</b></span><a class="btn small" href="{% url 'task_edit' t.pk %}">تعديل</a></li>{% endfor %}</ul></section>{% endif %}
+{% if archived %}<details class="card"><summary>تاسكس اتشالت ({{ archived|length }})</summary><ul class="list">{% for t in archived %}<li><span class="what"><b>{{ t.name }}</b></span><form method="post" action="{% url 'task_archive' t.pk %}">{% csrf_token %}<button class="btn small">رجّعيها</button></form></li>{% endfor %}</ul></details>{% endif %}
+{% endblock %}

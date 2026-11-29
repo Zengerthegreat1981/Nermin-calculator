@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{% if task %}تعديل التاسك{% else %}تاسك جديدة{% endif %}</h1>
+<form method="post" class="card">{% include "money/_fields.html" %}<button class="btn primary">حفظ</button></form>
+{% if task %}<form method="post" action="{% url 'task_archive' task.pk %}" data-confirm="تشيلي التاسك دي من القايمة؟ اللي اتدفع قبل كده هيفضل متسجل.">{% csrf_token %}<button class="btn danger">شيلي التاسك</button></form>{% endif %}
+<a class="back" href="{% url 'tasks' %}">رجوع</a>
+{% endblock %}

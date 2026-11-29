@@ -1,0 +1,29 @@
+{% extends "base.html" %}{% load money_tags %}
+{% block content %}
+<h1>مطابقة البنك</h1>
+<section class="balance"><small>الرصيد في التطبيق</small><div class="big">{{ balance|money }} <span>ج.م</span></div></section>
+<form method="post" class="card">{% include "money/_fields.html" %}<button class="btn primary">قارني</button></form>
+{% if last %}
+  {% if not gap %}<section class="card ok"><h2>✅ مظبوط</h2><p>آخر مطابقة {{ last.created_at|date:"j F، H:i" }}: البنك {{ last.bank|money }}{% if last.difference %}، والفرق اتحل{% endif %}.</p></section>
+  {% else %}
+  <section class="card bad">
+    <h2>⚠️ فيه فرق {{ gap_value|money }} ج.م</h2>
+    <p>البنك: {{ last.bank|money }} · التطبيق: {{ balance|money }}</p>
+    {% if gap < 0 %}<p>البنك <b>أقل</b>. غالبًا فيه مصروف ما اتكتبش (سحب، رسوم بنك، دفع بالكارت).</p>
+    <a class="btn big-out" href="{% url 'add' 'out' %}?amount={{ gap_abs }}">سجّلي المصروف الناقص</a>
+    {% else %}<p>البنك <b>أكتر</b>. غالبًا فيه دخل ما اتكتبش (تحويل، فايدة، استرداد).</p>
+    <a class="btn big-in" href="{% url 'add' 'in' %}?amount={{ gap_abs }}">سجّلي الدخل الناقص</a>{% endif %}
+    <details><summary>راجعت ومش لاقية السبب</summary>
+      <form method="post" action="{% url 'adjust' %}">{% csrf_token %}<input type="hidden" name="check" value="{{ last.pk }}">
+        <div class="field"><label for="note">ملاحظة</label><input id="note" name="note" maxlength="200"></div>
+        <button class="btn">سجّلي تسوية بالفرق</button></form>
+    </details>
+  </section>
+  {% endif %}
+  <section class="card"><h2>آخر المطابقات</h2>
+    <ul class="list">{% for c in history %}<li><span class="icon">{% if c.difference %}⚠️{% else %}✅{% endif %}</span>
+      <span class="what"><b>{{ c.bank|money }}</b><small>{{ c.created_at|date:"j F Y، H:i" }} · {{ c.created_by.username }}</small></span>
+      <span class="num">{% if c.difference %}فرق {{ c.difference|money }}{% else %}مظبوط{% endif %}</span></li>{% endfor %}</ul>
+  </section>
+{% endif %}
+{% endblock %}

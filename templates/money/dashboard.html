@@ -1,0 +1,30 @@
+{% extends "base.html" %}{% load money_tags %}
+{% block content %}
+<h1>داشبورد</h1>
+{% include "money/_month.html" %}
+<div class="tiles">
+  <div class="tile"><small>دخل</small><b class="in">{{ income|money }}</b></div>
+  <div class="tile"><small>مصروف</small><b class="out">{{ spent|money }}</b></div>
+  <div class="tile"><small>الفرق</small><b>{{ net|money }}</b></div>
+  <div class="tile"><small>{% if next %}رصيد آخر الشهر{% else %}الرصيد دلوقتي{% endif %}</small><b>{{ end_balance|money }}</b></div>
+</div>
+{% if adjust %}<p class="hint">فيه تسويات الشهر ده: {{ adjust|money }} ج.م</p>{% endif %}
+{% if not next and waiting_count %}<p class="hint">لسه {{ waiting_count }} التزامات: {{ waiting_total|money }} ج.م</p>{% endif %}
+<section class="card">
+  <h2>الفلوس راحت فين؟</h2>
+  {% for g in groups %}
+  <div class="bar"><div class="label"><span>{{ g.category__emoji }} {{ g.category__name }}</span><span><b>{{ g.value|money }}</b> · {{ g.share }}%</span></div>
+    <div class="track"><i style="width:{{ g.width }}%"></i></div></div>
+  {% empty %}<p class="empty">مفيش مصاريف الشهر ده</p>{% endfor %}
+</section>
+<section class="card">
+  <h2>آخر ٦ شهور</h2>
+  <div class="legend"><span><i class="k-in"></i>دخل</span><span><i class="k-out"></i>مصروف</span></div>
+  <div class="columns" role="img" aria-label="الدخل والمصروف آخر ٦ شهور، الأرقام في الجدول تحت">
+    {% for m in months %}<div class="col" title="{{ m.name }}: دخل {{ m.in|money }}، مصروف {{ m.out|money }}"><div class="pair"><i class="k-in" style="height:{{ m.in_h }}%"></i><i class="k-out" style="height:{{ m.out_h }}%"></i></div><small>{{ m.name }}</small></div>{% endfor %}
+  </div>
+  <table><thead><tr><th>الشهر</th><th>دخل</th><th>مصروف</th></tr></thead>
+    <tbody>{% for m in months %}<tr><td>{{ m.name }}</td><td>{{ m.in|money }}</td><td>{{ m.out|money }}</td></tr>{% endfor %}</tbody></table>
+</section>
+{% if top_out %}<section class="card"><h2>أكبر ٥ مصاريف</h2><ul class="list">{% for e in top_out %}<li>{% include "money/_entry.html" %}</li>{% endfor %}</ul></section>{% endif %}
+{% endblock %}

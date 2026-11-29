@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% load money_tags %}
+{% block content %}
+<h1>إلغاء حركة</h1>
+<ul class="list card"><li>{% with e=entry %}{% include "money/_entry.html" %}{% endwith %}</li></ul>
+<p class="hint">مش هتتمسح: هتفضل ظاهرة مشطوبة، ومش هتتحسب. الرصيد هيبقى <b>{{ after|money }} ج.م</b>.</p>
+<form method="post" class="card">{% csrf_token %}
+  <div class="field"><label for="reason">السبب (اختياري)</label><input id="reason" name="reason" maxlength="200"></div>
+  <button class="btn primary big-out">إلغاء الحركة</button>
+</form>
+<a class="back" href="{% url 'history' %}">رجوع</a>
+{% endblock %}

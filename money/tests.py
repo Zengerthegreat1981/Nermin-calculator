@@ -6,7 +6,7 @@ from io import StringIO
 from django.contrib.auth.models import User
 from django.core.cache import cache
 from django.core.management import call_command
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
@@ -224,3 +224,16 @@ class PasswordTests(Base):
         self.assertEqual(self.client.get("/").status_code, 200)  # still signed in
         self.client.logout()
         self.assertEqual(self.client.get("/password/").status_code, 302)
+
+
+class OpenAccessTests(Base):
+    def test_open_only_when_switched_on(self):
+        self.client.logout()
+        self.assertEqual(self.client.get("/").status_code, 302)
+        with override_settings(OPEN_ACCESS=True):
+            self.assertEqual(self.client.get("/").status_code, 200)
+            self.add("out", "100")
+            self.assertNotContains(self.client.get("/more/"), "/logout/")
+        self.assertEqual(Entry.objects.get(kind="out").created_by.username, "guest")
+        self.assertFalse(User.objects.get(username="guest").has_usable_password())
+        self.assertEqual(self.client.get("/").status_code, 302)

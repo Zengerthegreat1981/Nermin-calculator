@@ -1,6 +1,7 @@
 import csv
 from decimal import Decimal, InvalidOperation
 
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_not_required
 from django.contrib.auth.views import LoginView
@@ -474,7 +475,7 @@ def categories(request):
 
 
 def more(request):
-    return render(request, "money/more.html", {"tab": "more", "opening": s.opening()})
+    return render(request, "money/more.html", {"tab": "more", "opening": s.opening(), "open_access": settings.OPEN_ACCESS})
 
 
 @need_opening

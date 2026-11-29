@@ -54,7 +54,7 @@ class BalanceTests(Base):
             self.add("out", bad)
         self.add("out", "10", date="2999-01-01")
         self.add("out", "10", date="2000-01-01")
-        self.add("out", "10", note="")
+        self.add("out", "10", note="", category="")
         self.add("out", "10", category=self.inc.pk)
         self.assertEqual(Entry.objects.count(), 1)
 
@@ -237,3 +237,27 @@ class OpenAccessTests(Base):
         self.assertEqual(Entry.objects.get(kind="out").created_by.username, "guest")
         self.assertFalse(User.objects.get(username="guest").has_usable_password())
         self.assertEqual(self.client.get("/").status_code, 302)
+
+
+class QuickButtonTests(Base):
+    def test_button_alone_fills_the_text(self):
+        for kind, category in (("out", self.out), ("in", self.inc)):
+            self.add(kind, "100", note="")
+            self.assertEqual(Entry.objects.get(kind=kind).note, category.name)
+        self.assertEqual(self.client.get("/history/").status_code, 200)
+
+    def test_typed_text_alone_goes_to_other(self):
+        self.add("out", "100", note="تصليح الغسالة", category="")
+        entry = Entry.objects.get(kind="out")
+        self.assertEqual((entry.note, entry.category.name), ("تصليح الغسالة", "حاجات تانية"))
+
+    def test_needs_a_button_or_text(self):
+        other = Category.objects.get(kind="out", name="حاجات تانية")
+        self.assertContains(self.add("out", "100", note="", category=""), "اختاري زرار")
+        self.assertContains(self.add("out", "100", note="", category=other.pk), "اكتبي ده بتاع إيه")
+        self.assertFalse(Entry.objects.filter(kind="out").exists())
+
+    def test_edit_to_another_button_renames(self):
+        self.add("out", "100", note="")
+        entry = Entry.objects.get(kind="out")
+        self.assertEqual(self.client.get(f"/entry/{entry.pk}/edit/").context["form"].initial["note"], "")

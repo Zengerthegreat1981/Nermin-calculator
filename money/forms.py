@@ -10,6 +10,9 @@ from .services import opening
 
 DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹٫", "01234567890123456789.")
 
+# The catch-all button of each side: it says nothing by itself.
+OTHER = {"out": "حاجات تانية", "in": "دخل تاني"}
+
 
 class AmountField(forms.CharField):
     """Accepts 1500, 1,500.50 and Arabic digits."""
@@ -52,18 +55,21 @@ class DateInput(forms.DateInput):
 
 class EntryForm(forms.Form):
     amount = AmountField(label="المبلغ")
-    note = forms.CharField(
-        label="ده بتاع إيه؟",
-        max_length=200,
-        widget=forms.TextInput(attrs={"placeholder": "مثلاً: سوبر ماركت", "autocomplete": "off"}),
-    )
     category = forms.ModelChoiceField(
-        Category.objects.none(), label="البند", widget=forms.RadioSelect, empty_label=None
+        Category.objects.none(), label="ده بتاع إيه؟", widget=forms.RadioSelect, empty_label=None,
+        required=False,
+    )
+    note = forms.CharField(
+        label="تفاصيل (لو مش من اللي فوق، اكتبيها هنا)",
+        max_length=200,
+        required=False,
+        widget=forms.TextInput(attrs={"placeholder": "اختياري", "autocomplete": "off"}),
     )
     date = forms.DateField(label="التاريخ", widget=DateInput)
     token = forms.UUIDField(widget=forms.HiddenInput)
 
     def __init__(self, kind, *args, keep_category=None, **kwargs):
+        self.kind = kind
         initial = {"date": timezone.localdate(), "token": uuid.uuid4()}
         initial.update(kwargs.pop("initial", {}))
         super().__init__(*args, initial=initial, **kwargs)
@@ -71,6 +77,25 @@ class EntryForm(forms.Form):
         if keep_category:
             shown = shown | Category.objects.filter(pk=keep_category)
         self.fields["category"].queryset = shown.order_by("id")
+
+    def clean(self):
+        """A tapped button or typed words is enough; each one fills in the other."""
+        data = super().clean()
+        category, note = data.get("category"), data.get("note")
+        if "category" in self.errors or "note" in self.errors:
+            return data
+        if not category:
+            category = Category.objects.filter(kind=self.kind, name=OTHER[self.kind]).first()
+            if not note or not category:
+                self.add_error("category", "اختاري زرار، أو اكتبي ده بتاع إيه")
+                return data
+            data["category"] = category
+        elif not note:
+            if category.name == OTHER[self.kind]:
+                self.add_error("note", "اكتبي ده بتاع إيه")
+            else:
+                data["note"] = category.name
+        return data
 
     def clean_date(self):
         day = self.cleaned_data["date"]

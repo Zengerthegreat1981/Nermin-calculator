@@ -150,7 +150,7 @@ def edit(request, pk):
         keep_category=old.category_id,
         initial={
             "amount": abs(old.amount),
-            "note": old.note,
+            "note": "" if old.category and old.note == old.category.name else old.note,
             "category": old.category_id,
             "date": old.date,
         },

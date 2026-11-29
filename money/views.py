@@ -2,6 +2,7 @@ import csv
 from decimal import Decimal, InvalidOperation
 
 from django.contrib import messages
+from django.contrib.auth.decorators import login_not_required
 from django.contrib.auth.views import LoginView
 from django.core.cache import cache
 from django.db import IntegrityError, transaction
@@ -42,6 +43,12 @@ class Login(LoginView):
     def form_valid(self, form):
         cache.delete_many(self._keys())
         return super().form_valid(form)
+
+
+@login_not_required
+def password_saved(request):
+    messages.success(request, "الباسورد اتحفظ ✅")
+    return redirect("home" if request.user.is_authenticated else "login")
 
 
 def need_opening(view):

@@ -48,5 +48,5 @@ fi
 
 echo
 echo "Online: https://$HOST"
-echo "Create a login for each person (you type the password):"
-echo "  docker compose -f deploy/compose.yml --env-file deploy/.env exec web python manage.py createsuperuser"
+echo "One-time password link for each person (creates the account if needed):"
+echo "  docker compose -f deploy/compose.yml --env-file deploy/.env exec web python manage.py password_link NAME"

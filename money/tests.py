@@ -1,9 +1,11 @@
 import uuid
 from datetime import date
 from decimal import Decimal
+from io import StringIO
 
 from django.contrib.auth.models import User
 from django.core.cache import cache
+from django.core.management import call_command
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
@@ -192,3 +194,33 @@ class PageTests(Base):
         r = self.client.post("/login/", {"username": "n", "password": "test-pass-12345"})
         self.assertEqual(r.status_code, 429)
         self.assertEqual(self.client.get("/healthz").status_code, 200)
+
+
+class PasswordTests(Base):
+    def link(self, name):
+        out = StringIO()
+        call_command("password_link", name, stdout=out)
+        return "/" + out.getvalue().strip().split("/", 3)[3]
+
+    def test_one_time_link_sets_password_once(self):
+        self.client.logout()
+        url = self.link("nermin")
+        self.assertFalse(User.objects.get(username="nermin").has_usable_password())
+        form_url = self.client.get(url).url
+        self.assertContains(self.client.get(form_url), "new_password1")
+        data = {"new_password1": "a-good-pass-2468", "new_password2": "a-good-pass-2468"}
+        r = self.client.post(form_url, data)
+        self.assertRedirects(r, "/password/saved/", fetch_redirect_response=False)
+        self.assertRedirects(self.client.get(r.url), "/login/")
+        self.assertTrue(self.client.login(username="nermin", password="a-good-pass-2468"))
+        self.client.logout()
+        self.assertContains(self.client.get(url), "اللينك مش شغال")
+
+    def test_change_password_while_signed_in(self):
+        self.assertContains(self.client.get("/password/"), "old_password")
+        data = {"old_password": "test-pass-12345", "new_password1": "another-pass-2468",
+                "new_password2": "another-pass-2468"}
+        self.assertRedirects(self.client.post("/password/", data), "/password/saved/", fetch_redirect_response=False)
+        self.assertEqual(self.client.get("/").status_code, 200)  # still signed in
+        self.client.logout()
+        self.assertEqual(self.client.get("/password/").status_code, 302)

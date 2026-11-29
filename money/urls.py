@@ -1,6 +1,6 @@
 from django.contrib.auth.decorators import login_not_required
-from django.contrib.auth.views import LogoutView
-from django.urls import path
+from django.contrib.auth.views import LogoutView, PasswordChangeView, PasswordResetConfirmView
+from django.urls import path, reverse_lazy
 
 from . import views as v
 
@@ -8,6 +8,21 @@ urlpatterns = [
     path("", v.home, name="home"),
     path("login/", v.Login.as_view(), name="login"),
     path("logout/", LogoutView.as_view(), name="logout"),
+    path(
+        "password/",
+        PasswordChangeView.as_view(
+            template_name="money/password.html", success_url=reverse_lazy("password_saved")
+        ),
+        name="password",
+    ),
+    path("password/saved/", v.password_saved, name="password_saved"),
+    path(  # one-time link made by `manage.py password_link <name>`
+        "set-password/<uidb64>/<token>/",
+        PasswordResetConfirmView.as_view(
+            template_name="money/password.html", success_url=reverse_lazy("password_saved")
+        ),
+        name="set_password",
+    ),
     path("start/", v.setup, name="setup"),
     path("start/fix/", v.fix_opening, name="fix_opening"),
     path("add/<str:kind>/", v.add, name="add"),

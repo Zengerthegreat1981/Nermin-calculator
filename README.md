@@ -54,8 +54,8 @@ set -a; . ./.env; set +a; DJANGO_ALLOWED_HOSTS=testserver .venv/bin/python manag
 2. `git clone` للريبو في `/srv/nermin`.
 3. `cp deploy/env.example deploy/.env`، املأ القيم، ثم `chmod 600 deploy/.env`.
 4. `docker compose -f deploy/compose.yml --env-file deploy/.env up -d --build`
-5. اعمل حساب لكل شخص:
-   `docker compose -f deploy/compose.yml --env-file deploy/.env exec web python manage.py createsuperuser`
+5. اعمل لينك لكل شخص، يفتحه ويختار الباسورد بنفسه (بيشتغل مرة واحدة ولمدة ٣ أيام، وبيعمل الحساب لو مش موجود). ولو حد نسي الباسورد، اعمل لينك جديد:
+   `docker compose -f deploy/compose.yml --env-file deploy/.env exec web python manage.py password_link nermin`
 6. انسخ `deploy/nginx.conf` إلى `/etc/nginx/sites-available/`، غيّر `SITE_HOST`، فعّله، ثم `certbot --nginx -d <العنوان>`.
 7. ضيف `deploy/backup.sh` في crontab (السطر مكتوب جوه الملف). النسخ بتتحفظ على نفس السيرفر، فانسخها كمان برّه السيرفر.
 

@@ -5,6 +5,7 @@
   <a href="{% url 'check' %}">⚖️ مطابقة البنك</a>
   <a href="{% url 'categories' %}">🏷️ البنود</a>
   <a href="{% url 'export' %}">⬇️ تنزيل كل الحركات (Excel)</a>
+  <a href="{% url 'password' %}">🔑 تغيير الباسورد</a>
   {% if opening %}<a href="{% url 'fix_opening' %}">🏁 رصيد البداية: {{ opening.amount|money }}</a>{% endif %}
 </div>
 <section class="card"><h2>📱 على شاشة الموبايل</h2><p>آيفون: زرار المشاركة ← «إضافة إلى الشاشة الرئيسية».<br>أندرويد: القائمة ⋮ ← «إضافة إلى الشاشة الرئيسية».</p></section>
